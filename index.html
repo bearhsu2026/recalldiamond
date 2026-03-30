@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWAG | VVIP EXCLUSIVE</title>
+    <style>
+        :root { 
+            --primary: #ff0055; 
+            --gold: #d4af37; 
+            --bg: #050505; 
+            --card-bg: rgba(20, 20, 20, 0.8); 
+        }
+        body { 
+            margin: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+            background: var(--bg); color: #fff; display: flex; flex-direction: column; 
+            align-items: center; min-height: 100vh; padding: 20px; text-align: center;
+        }
+        
+        #lang-btn { position: fixed; top: 20px; right: 20px; background: rgba(255,255,255,0.05); border: 1px solid var(--gold); color: var(--gold); padding: 5px 12px; border-radius: 20px; cursor: pointer; backdrop-filter: blur(10px); z-index: 100; font-size: 0.8rem; }
+
+        .logo { width: 120px; margin: 40px 0 30px; }
+        
+        .main-container { width: 100%; max-width: 360px; }
+        
+        .title { color: var(--gold); font-size: 1.4rem; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; text-shadow: 0 0 10px rgba(212,175,55,0.3); }
+        .subtitle { color: #aaa; font-size: 0.9rem; margin-bottom: 25px; }
+
+        .visual-box { background: linear-gradient(145deg, #1a1a1a, #000); padding: 40px 20px; border-radius: 20px; border: 1px solid #333; position: relative; overflow: hidden; }
+        .visual-box::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+        .timer-label { font-size: 0.75rem; color: var(--gold); margin-bottom: 10px; letter-spacing: 2px; }
+        #countdown { font-family: 'Courier New', monospace; font-size: 2.5rem; font-weight: bold; color: white; text-shadow: 0 0 15px rgba(255,255,255,0.2); }
+
+        .cta-btn { 
+            background: linear-gradient(90deg, #ff0055, #a30036); color: white; border: none; 
+            padding: 20px; border-radius: 10px; font-weight: bold; font-size: 1.1rem; 
+            cursor: pointer; width: 100%; margin-top: 30px; box-shadow: 0 10px 20px rgba(255,0,85,0.3);
+            transition: transform 0.2s;
+        }
+        .cta-btn:active { transform: scale(0.96); }
+
+        .footer { margin-top: 40px; font-size: 0.7rem; color: #555; }
+    </style>
+</head>
+<body>
+
+    <button id="lang-btn" onclick="toggleLang()">EN/繁</button>
+
+    <img src="https://swag.live/static/img/login_swag_icon.ad068db9.svg" class="logo" alt="SWAG">
+
+    <div class="main-container">
+        <div class="title" data-i18n="title">頂級 VVIP 傳奇回歸</div>
+        <div class="subtitle" data-i18n="subtitle">專屬隱藏特權：100% 鑽石返利</div>
+
+        <div class="visual-box">
+            <div class="timer-label" data-i18n="timer_label">專屬特權倒數</div>
+            <div id="countdown">23:59:59</div>
+        </div>
+
+        <button class="cta-btn" onclick="window.location.href='https://swag.live/topup'" data-i18n="cta">立即啟動特權</button>
+    </div>
+
+    <div class="footer" data-i18n="footer">活動最終解釋權由SWAG決定。</div>
+
+    <script>
+        // 更新了中英文的多國語系設定
+        const i18n = {
+            'zh-TW': { 
+                title: '頂級 VVIP 傳奇回歸', 
+                subtitle: '專屬隱藏特權：100% 鑽石返利', 
+                timer_label: '專屬特權倒數', 
+                cta: '立即啟動特權', 
+                footer: '活動最終解釋權由SWAG決定。' 
+            },
+            'en': { 
+                title: 'VVIP LEGENDARY RETURN', 
+                subtitle: 'SECRET PRIVILEGE: 100% DIAMOND REBATE', 
+                timer_label: 'OFFER EXPIRES IN', 
+                cta: 'ACTIVATE PRIVILEGE', 
+                footer: 'SWAG reserves the right of final interpretation.' 
+            }
+        };
+        let currentLang = 'zh-TW';
+
+        function toggleLang() {
+            currentLang = currentLang === 'zh-TW' ? 'en' : 'zh-TW';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.innerText = i18n[currentLang][el.getAttribute('data-i18n')];
+            });
+        }
+
+        // 倒數計時邏輯 (距離明天 00:00:00)
+        function updateTimer() {
+            const now = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(now.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+            
+            const diff = tomorrow - now;
+            const h = Math.floor(diff / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            
+            document.getElementById('countdown').innerText = 
+                `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // PWA 導航攔截 (確保在 iframe 環境下行為一致)
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A' && e.target.target === '_blank') {
+                const url = new URL(e.target.href);
+                if (url.hostname.includes('swag.live') && window.self !== window.top) {
+                    e.preventDefault();
+                    window.parent.postMessage({ type: 'PWA_NAVIGATE', url: e.target.href }, '*');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
